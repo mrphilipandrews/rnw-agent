@@ -32376,7 +32376,7 @@ var require_stream_readable = __commonJS({
         if (readable === src) {
           if (unpipeInfo && unpipeInfo.hasUnpiped === false) {
             unpipeInfo.hasUnpiped = true;
-            cleanup();
+            cleanup2();
           }
         }
       }
@@ -32387,7 +32387,7 @@ var require_stream_readable = __commonJS({
       var ondrain = pipeOnDrain(src);
       dest.on("drain", ondrain);
       var cleanedUp = false;
-      function cleanup() {
+      function cleanup2() {
         debug("cleanup");
         dest.removeListener("close", onclose);
         dest.removeListener("finish", onfinish);
@@ -34373,7 +34373,7 @@ var require_stream_readable2 = __commonJS({
         if (readable === src) {
           if (unpipeInfo && unpipeInfo.hasUnpiped === false) {
             unpipeInfo.hasUnpiped = true;
-            cleanup();
+            cleanup2();
           }
         }
       }
@@ -34384,7 +34384,7 @@ var require_stream_readable2 = __commonJS({
       var ondrain = pipeOnDrain(src);
       dest.on("drain", ondrain);
       var cleanedUp = false;
-      function cleanup() {
+      function cleanup2() {
         debug("cleanup");
         dest.removeListener("close", onclose);
         dest.removeListener("finish", onfinish);
@@ -38137,7 +38137,7 @@ var require_stream_readable3 = __commonJS({
         if (readable === src) {
           if (unpipeInfo && unpipeInfo.hasUnpiped === false) {
             unpipeInfo.hasUnpiped = true;
-            cleanup();
+            cleanup2();
           }
         }
       }
@@ -38148,7 +38148,7 @@ var require_stream_readable3 = __commonJS({
       var ondrain = pipeOnDrain(src);
       dest.on("drain", ondrain);
       var cleanedUp = false;
-      function cleanup() {
+      function cleanup2() {
         debug("cleanup");
         dest.removeListener("close", onclose);
         dest.removeListener("finish", onfinish);
@@ -44385,9 +44385,14 @@ var require_build5 = __commonJS({
 // src/client.ts
 var client_exports = {};
 __export(client_exports, {
+  addChild: () => addChild3,
   appPackages: () => appPackages2,
+  cleanup: () => cleanup,
   connect: () => connect,
-  stopApp: () => stopApp2
+  listening: () => listening2,
+  lockOwnerEnv: () => lockOwnerEnv2,
+  stopApp: () => stopApp2,
+  stopChild: () => stopChild
 });
 module.exports = __toCommonJS(client_exports);
 
@@ -64274,6 +64279,7 @@ var writeLock = (lock) => {
 };
 var LOCK_OWNER_ENV = "RNW_AGENT_LOCK_OWNER";
 var ownerPid = () => Number(process.env[LOCK_OWNER_ENV]) || process.pid;
+var lockOwnerEnv = () => ({ [LOCK_OWNER_ENV]: String(ownerPid()) });
 var ownedByOtherServer = (lock) => lock.owner.pid !== ownerPid() && sameExe(lock.owner.pid, lock.owner.exe);
 var stopChildren = (children) => {
   const alive = children.filter((child) => sameExe(child.pid, child.exe));
@@ -68978,6 +68984,14 @@ ${await describe3()}`;
 // src/client.ts
 var appPackages2 = appPackages;
 var stopApp2 = stopApp;
+var listening2 = listening;
+var addChild3 = addChild;
+var stopChild = (child) => {
+  stopChildren([child]);
+  removeChild(child.pid);
+};
+var lockOwnerEnv2 = lockOwnerEnv;
+var cleanup = () => stopAll();
 var connect = ({ cwd = process.cwd(), configPath } = {}) => {
   const app = createApp({ cwd, configPath });
   return {
@@ -68996,9 +69010,14 @@ var connect = ({ cwd = process.cwd(), configPath } = {}) => {
 };
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  addChild,
   appPackages,
+  cleanup,
   connect,
-  stopApp
+  listening,
+  lockOwnerEnv,
+  stopApp,
+  stopChild
 });
 /*! Bundled license information:
 

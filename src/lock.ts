@@ -31,9 +31,11 @@ const writeLock = (lock: Lock) => {
   fs.renameSync(temp, lockPath())
 }
 
-export const LOCK_OWNER_ENV = 'RNW_AGENT_LOCK_OWNER' // set by run-test: the test command's clients add to the server's lock
+const LOCK_OWNER_ENV = 'RNW_AGENT_LOCK_OWNER' // the pid whose lock this process's children join
 
 const ownerPid = () => Number(process.env[LOCK_OWNER_ENV]) || process.pid
+
+export const lockOwnerEnv = () => ({ [LOCK_OWNER_ENV]: String(ownerPid()) })
 
 const ownedByOtherServer = (lock: Lock) => lock.owner.pid !== ownerPid() && sameExe(lock.owner.pid, lock.owner.exe)
 

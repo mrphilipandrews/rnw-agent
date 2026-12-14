@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Node client: `listening`, `addChild`, `stopChild`, `lockOwnerEnv` and `cleanup`, so a test runner can record the
+  processes it starts (Metro, the test runner) in rnw-agent's lock file and stop them with the same `cleanup`.
 - `rnw-agent doctor [--config <file>]`: checks the desktop session, WinAppDriver, Developer Mode, ffmpeg, the
   config and the app package in one run, and lists each one that fails with its fix. Exits 1 if one fails.
 

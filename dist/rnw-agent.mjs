@@ -142,9 +142,9 @@ var init_windows = __esm({
 // src/lock.ts
 var lock_exports = {};
 __export(lock_exports, {
-  LOCK_OWNER_ENV: () => LOCK_OWNER_ENV,
   addChild: () => addChild,
   childList: () => childList,
+  lockOwnerEnv: () => lockOwnerEnv,
   releaseLock: () => releaseLock,
   removeChild: () => removeChild,
   stopAll: () => stopAll,
@@ -152,7 +152,7 @@ __export(lock_exports, {
 });
 import fs2 from "node:fs";
 import path2 from "node:path";
-var lockPath, sameExe, readLock, writeLock, LOCK_OWNER_ENV, ownerPid, ownedByOtherServer, stopChildren, addChild, removeChild, childList, stopAll, releaseLock;
+var lockPath, sameExe, readLock, writeLock, LOCK_OWNER_ENV, ownerPid, lockOwnerEnv, ownedByOtherServer, stopChildren, addChild, removeChild, childList, stopAll, releaseLock;
 var init_lock = __esm({
   "src/lock.ts"() {
     "use strict";
@@ -178,6 +178,7 @@ var init_lock = __esm({
     };
     LOCK_OWNER_ENV = "RNW_AGENT_LOCK_OWNER";
     ownerPid = () => Number(process.env[LOCK_OWNER_ENV]) || process.pid;
+    lockOwnerEnv = () => ({ [LOCK_OWNER_ENV]: String(ownerPid()) });
     ownedByOtherServer = (lock) => lock.owner.pid !== ownerPid() && sameExe(lock.owner.pid, lock.owner.exe);
     stopChildren = (children) => {
       const alive = children.filter((child) => sameExe(child.pid, child.exe));
@@ -87298,7 +87299,7 @@ var init_run_test = __esm({
     runTestCommand = (command, cwd, test, signal) => new Promise((resolve, reject) => {
       const child = spawn3(command.replaceAll("{test}", test), {
         cwd,
-        env: { ...process.env, [LOCK_OWNER_ENV]: String(process.pid) },
+        env: { ...process.env, ...lockOwnerEnv() },
         shell: true,
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true

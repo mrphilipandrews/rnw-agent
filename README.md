@@ -280,8 +280,17 @@ test('Setup opens the Setup screen', async () => {
 | `startRecording(file?)`                           | `screen-recording-start` | the mp4 path; `outputDir` when no file given                                                                                 |
 | `stopRecording()`                                 | `screen-recording-stop`  | `{ file, seconds }`                                                                                                          |
 
-Each method throws where the tool returns an error. The client also exports `appPackages(name)` and
-`stopApp(installLocation)`, so a runner can find and close the app before and after a test.
+Each method throws where the tool returns an error. The client also exports helpers for a test runner:
+
+| Export                         | Does                                                                                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appPackages(name)`            | the registered Appx packages with that name: `{ family, installLocation }[]`                                                                                            |
+| `stopApp(installLocation)`     | closes the app's processes                                                                                                                                              |
+| `listening(port)`              | `true` when something listens on the port                                                                                                                               |
+| `addChild({ name, pid, exe })` | records a process the runner started in rnw-agent's lock file, so `cleanup` stops it after a crash; throws (and stops it) when another rnw-agent process holds the lock |
+| `stopChild(child)`             | stops a recorded process, only while its pid still runs `exe`, and takes it out of the lock file                                                                        |
+| `lockOwnerEnv()`               | the environment variable to pass to a child process (the test runner), so its clients join this process's lock file                                                     |
+| `cleanup()`                    | stops every process in the lock file and deletes it, as the `cleanup` tool does; returns what it stopped                                                                |
 
 The window sends a frame only when it changes, so a still last screen is one frame in the capture. The stop clones
 that frame up to the stop time, so the video lasts until the stop. Close the app window before the stop (`stop()`,

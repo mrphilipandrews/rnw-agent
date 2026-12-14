@@ -1,6 +1,6 @@
 // Runs the app's own test command for one test and reads PASS/FAIL and the video path from its output.
 import { spawn } from 'node:child_process'
-import { addChild, LOCK_OWNER_ENV, removeChild, stopChildren } from './lock.js'
+import { addChild, lockOwnerEnv, removeChild, stopChildren } from './lock.js'
 
 export type TestResult = { verdict: string; video?: string; output: string }
 
@@ -21,7 +21,7 @@ export const runTestCommand = (command: string, cwd: string, test: string, signa
   new Promise((resolve, reject) => {
     const child = spawn(command.replaceAll('{test}', test), {
       cwd,
-      env: { ...process.env, [LOCK_OWNER_ENV]: String(process.pid) },
+      env: { ...process.env, ...lockOwnerEnv() },
       shell: true,
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,

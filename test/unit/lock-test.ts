@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, test } from 'node:test'
-import { addChild, releaseLock, removeChild, stopAll } from '../../src/lock.js'
+import { addChild, lockOwnerEnv, releaseLock, removeChild, stopAll } from '../../src/lock.js'
 
 const alive = (pid: number) => {
   try {
@@ -125,4 +125,10 @@ test('a client run by the server that holds the lock adds its child to that lock
   addChild(driver)
   assert.deepEqual(readLock(), { owner: { pid: server, exe: process.execPath }, children: [runner, driver] })
   process.kill(server)
+})
+
+test('lockOwnerEnv names this process, or passes on the lock owner it was given', () => {
+  assert.deepEqual(lockOwnerEnv(), { RNW_AGENT_LOCK_OWNER: String(process.pid) })
+  process.env.RNW_AGENT_LOCK_OWNER = '1234'
+  assert.deepEqual(lockOwnerEnv(), { RNW_AGENT_LOCK_OWNER: '1234' })
 })
