@@ -1,0 +1,2 @@
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>dev                                       1  Disc            1  18/11/2026 10:15 AM

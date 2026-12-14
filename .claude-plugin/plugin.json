@@ -1,0 +1,12 @@
+{
+  "name": "rnw-agent",
+  "version": "0.1.0",
+  "description": "Look at, drive, record and test a React Native Windows app: an MCP server over WinAppDriver and its skill",
+  "author": {
+    "name": "Philip Andrews"
+  },
+  "homepage": "https://github.com/mrphilipandrews/rnw-agent#readme",
+  "repository": "https://github.com/mrphilipandrews/rnw-agent",
+  "license": "MIT",
+  "keywords": ["react-native-windows", "windows", "winappdriver", "mcp", "e2e"]
+}

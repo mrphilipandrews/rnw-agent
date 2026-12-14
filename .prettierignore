@@ -1,0 +1,6 @@
+dist
+docs
+node_modules
+test/fixtures
+test-results
+yarn.lock

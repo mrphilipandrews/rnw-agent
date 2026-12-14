@@ -1,0 +1,10 @@
+{
+  "windowName": "MyApp",
+  "packageName": "my-app",
+  "metroPort": 8081,
+  "driverPort": 4724,
+  "screenshotMaxEdge": 1280,
+  "settleMs": 2000,
+  "outputDir": "../test-results/smoke",
+  "testCommand": "node ../../my-app/e2e/run.js {test}"
+}

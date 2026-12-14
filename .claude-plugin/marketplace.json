@@ -1,0 +1,15 @@
+{
+  "name": "rnw-agent",
+  "description": "rnw-agent: drive a React Native Windows app from Claude Code",
+  "owner": {
+    "name": "Philip Andrews"
+  },
+  "plugins": [
+    {
+      "name": "rnw-agent",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Look at, drive, record and test a React Native Windows app: an MCP server over WinAppDriver and its skill"
+    }
+  ]
+}

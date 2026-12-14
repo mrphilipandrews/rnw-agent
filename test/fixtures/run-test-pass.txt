@@ -1,0 +1,14 @@
+e2e: output C:\Users\dev\projects\my-app\test-results\e2e\2026-12-13_145601-open-setup
+e2e: building the JS bundle
+PASS e2e/setup/open-setup-test.ts (6.628 s)
+  √ Setup opens the Setup screen (1444 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        11.221 s, estimated 19 s
+Ran all test suites within paths "C:\Users\dev\projects\my-app\e2e\setup\open-setup-test.ts".
+e2e: cleaned up: children stopped, app closed, saved store deleted
+e2e: video C:\Users\dev\projects\my-app\test-results\e2e\2026-12-13_145601-open-setup\open-setup.mp4
+e2e: copy C:\Users\dev\Desktop\2026-12-13_145601-open-setup.mp4
+e2e: PASS open-setup
