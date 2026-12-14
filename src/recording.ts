@@ -10,6 +10,8 @@ import { killTree } from './windows.js'
 const FPS = 30
 const STOP_GRACE_MS = 10_000
 
+const EVEN_CROP = 'crop=trunc(iw/2)*2:trunc(ih/2)*2' // yuv420p in libx264 fails on an odd window width or height
+
 const X264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-g', String(FPS)]
 
 export type Recording = {
@@ -29,7 +31,10 @@ export const startRecording = async (ffmpeg: string, hwnd: number, file: string)
     ffmpeg,
     [
       ...['-hide_banner', '-nostats', '-loglevel', 'level+info'], // level tags split the Output #0 start line from errors
-      ...['-filter_complex', `gfxcapture=hwnd=${hwnd}:max_framerate=${FPS},hwdownload,format=bgra,format=yuv420p`],
+      ...[
+        '-filter_complex',
+        `gfxcapture=hwnd=${hwnd}:max_framerate=${FPS},hwdownload,format=bgra,${EVEN_CROP},format=yuv420p`,
+      ],
       ...['-fps_mode', 'cfr', '-r', String(FPS)], // gfxcapture sends a frame only when the window changes: fill the gaps
       ...X264,
       ...['-movflags', '+frag_keyframe+empty_moov', '-flush_packets', '1'], // playable when ffmpeg is killed

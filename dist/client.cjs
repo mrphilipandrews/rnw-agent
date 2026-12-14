@@ -64328,6 +64328,7 @@ var import_node_readline = __toESM(require("node:readline"), 1);
 var import_promises = require("node:timers/promises");
 var FPS = 30;
 var STOP_GRACE_MS = 1e4;
+var EVEN_CROP = "crop=trunc(iw/2)*2:trunc(ih/2)*2";
 var X264 = ["-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-g", String(FPS)];
 var recordingActive = ({ recorder }) => recorder.exitCode === null && recorder.signalCode === null;
 var startRecording = async (ffmpeg, hwnd, file2) => {
@@ -64337,7 +64338,10 @@ var startRecording = async (ffmpeg, hwnd, file2) => {
     [
       ...["-hide_banner", "-nostats", "-loglevel", "level+info"],
       // level tags split the Output #0 start line from errors
-      ...["-filter_complex", `gfxcapture=hwnd=${hwnd}:max_framerate=${FPS},hwdownload,format=bgra,format=yuv420p`],
+      ...[
+        "-filter_complex",
+        `gfxcapture=hwnd=${hwnd}:max_framerate=${FPS},hwdownload,format=bgra,${EVEN_CROP},format=yuv420p`
+      ],
       ...["-fps_mode", "cfr", "-r", String(FPS)],
       // gfxcapture sends a frame only when the window changes: fill the gaps
       ...X264,
