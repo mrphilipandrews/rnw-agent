@@ -6,5 +6,6 @@
   "screenshotMaxEdge": 1280,
   "settleMs": 2000,
   "outputDir": "../test-results/smoke",
-  "testCommand": "node ../../my-app/e2e/run.js {test}"
+  "testCommand": "node ../../my-app/e2e/run.js {test}",
+  "windowSize": { "width": 1280, "height": 800 }
 }

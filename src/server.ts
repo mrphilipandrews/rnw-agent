@@ -18,7 +18,7 @@ export const createServer = (options: AppOptions) => {
     'launch-app',
     {
       description:
-        `Opens the app from ${CONFIG_FILE} if it is not open, attaches to its window and returns the UI tree. ` +
+        `Opens the app from ${CONFIG_FILE} if it is not open, attaches to its window, sizes it to windowSize and returns the UI tree. ` +
         'Needs Metro running and an Active desktop session.',
     },
     async () => text(await app.launch()),

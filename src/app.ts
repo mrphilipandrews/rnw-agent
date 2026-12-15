@@ -18,6 +18,7 @@ import {
   requireDeveloperMode,
   requireFfmpeg,
   requireWinAppDriver,
+  resizeClient,
   stopApp,
   type AppPackage,
 } from './windows.js'
@@ -122,6 +123,7 @@ export const createApp = (options: AppOptions) => {
     const windowName = requireKey(current, 'windowName')
     const packageName = requireKey(current, 'packageName')
     const metroPort = requireKey(current, 'metroPort')
+    const windowSize = requireKey(current, 'windowSize')
     const driverPort = requireDriver(current)
     if (!listening(metroPort)) {
       throw new Error(`Metro is not listening on port ${metroPort} (metroPort): start it in ${current.dir}`)
@@ -132,6 +134,7 @@ export const createApp = (options: AppOptions) => {
     if (!open) {
       addChild({ name: 'app', pid: window.pid, exe: window.exe })
     }
+    resizeClient(window.hwnd, windowSize)
     attached = {
       ...(await openSession(driverPort, windowName, window.hwnd)),
       app,

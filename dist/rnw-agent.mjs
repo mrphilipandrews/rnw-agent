@@ -53,7 +53,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-var WINAPPDRIVER, WINGET_FFMPEG, quoted, powershell, killTree, exePath, listening, sessionState, desktopState, developerMode, rows, appPackages, appProcesses, appWindow, openApp, stopApp, requireFfmpeg, requireActiveDesktop, requireWinAppDriver, requireDeveloperMode, findPackage;
+var WINAPPDRIVER, WINGET_FFMPEG, quoted, powershell, killTree, exePath, listening, sessionState, desktopState, developerMode, rows, appPackages, appProcesses, appWindow, WIN32, SWP_NOMOVE_NOZORDER_NOACTIVATE, PER_MONITOR_AWARE_V2, resizeClient, openApp, stopApp, requireFfmpeg, requireActiveDesktop, requireWinAppDriver, requireDeveloperMode, findPackage;
 var init_windows = __esm({
   "src/windows.ts"() {
     "use strict";
@@ -96,6 +96,30 @@ var init_windows = __esm({
       );
       const [row] = rows(json2);
       return row && { pid: row.Id, exe: row.Path, hwnd: row.Hwnd };
+    };
+    WIN32 = `
+[DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+public struct RECT { public int Left, Top, Right, Bottom; }
+`;
+    SWP_NOMOVE_NOZORDER_NOACTIVATE = 22;
+    PER_MONITOR_AWARE_V2 = -4;
+    resizeClient = (hwnd, { width, height }) => {
+      const script = [
+        `Add-Type -Namespace RnwAgent -Name Win32 -MemberDefinition @'${WIN32}'@`,
+        `[void][RnwAgent.Win32]::SetThreadDpiAwarenessContext([IntPtr]${PER_MONITOR_AWARE_V2})`,
+        `$hwnd = [IntPtr]${hwnd}`,
+        "$window = New-Object RnwAgent.Win32+RECT",
+        "$client = New-Object RnwAgent.Win32+RECT",
+        "[void][RnwAgent.Win32]::GetWindowRect($hwnd, [ref]$window)",
+        "[void][RnwAgent.Win32]::GetClientRect($hwnd, [ref]$client)",
+        `$cx = ${width} + ($window.Right - $window.Left) - $client.Right`,
+        `$cy = ${height} + ($window.Bottom - $window.Top) - $client.Bottom`,
+        `if (-not [RnwAgent.Win32]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $cx, $cy, ${SWP_NOMOVE_NOZORDER_NOACTIVATE})) { exit 1 }`
+      ].join("\n");
+      execFileSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]);
     };
     openApp = (family) => powershell(`Start-Process 'shell:AppsFolder\\${family}!App'`);
     stopApp = (installLocation) => powershell(`${appProcesses(installLocation)} | Stop-Process -Force`);
@@ -37967,7 +37991,8 @@ var init_config = __esm({
       screenshotMaxEdge: external_exports.number().int().positive().optional(),
       settleMs: external_exports.number().int().positive().optional(),
       testCommand: external_exports.string().min(1).optional(),
-      outputDir: external_exports.string().min(1).optional()
+      outputDir: external_exports.string().min(1).optional(),
+      windowSize: external_exports.strictObject({ width: external_exports.number().int().positive(), height: external_exports.number().int().positive() }).optional()
     });
     findUpward = (start) => {
       const candidate = path3.join(start, CONFIG_FILE);
@@ -87195,6 +87220,7 @@ ${await describe3()}`;
         const windowName = requireKey(current, "windowName");
         const packageName = requireKey(current, "packageName");
         const metroPort = requireKey(current, "metroPort");
+        const windowSize = requireKey(current, "windowSize");
         const driverPort = requireDriver(current);
         if (!listening(metroPort)) {
           throw new Error(`Metro is not listening on port ${metroPort} (metroPort): start it in ${current.dir}`);
@@ -87205,6 +87231,7 @@ ${await describe3()}`;
         if (!open2) {
           addChild({ name: "app", pid: window2.pid, exe: window2.exe });
         }
+        resizeClient(window2.hwnd, windowSize);
         attached = {
           ...await openSession(driverPort, windowName, window2.hwnd),
           app,
@@ -87352,7 +87379,7 @@ var init_server3 = __esm({
       server.registerTool(
         "launch-app",
         {
-          description: `Opens the app from ${CONFIG_FILE} if it is not open, attaches to its window and returns the UI tree. Needs Metro running and an Active desktop session.`
+          description: `Opens the app from ${CONFIG_FILE} if it is not open, attaches to its window, sizes it to windowSize and returns the UI tree. Needs Metro running and an Active desktop session.`
         },
         async () => text(await app.launch())
       );

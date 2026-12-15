@@ -2,6 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import type { WindowSize } from './config.js'
 
 export const WINAPPDRIVER = path.join(
   process.env['PROGRAMFILES(X86)'] ?? 'C:\\Program Files (x86)',
@@ -70,6 +71,34 @@ export const appWindow = (installLocation: string): AppWindow | undefined => {
   )
   const [row] = rows<{ Id: number; Path: string; Hwnd: number }>(json)
   return row && { pid: row.Id, exe: row.Path, hwnd: row.Hwnd }
+}
+
+const WIN32 = `
+[DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+public struct RECT { public int Left, Top, Right, Bottom; }
+`
+
+const SWP_NOMOVE_NOZORDER_NOACTIVATE = 0x16
+const PER_MONITOR_AWARE_V2 = -4 // DPI_AWARENESS_CONTEXT: without it Windows scales the rects of a DPI-aware window
+
+export const resizeClient = (hwnd: number, { width, height }: WindowSize) => {
+  const script = [
+    `Add-Type -Namespace RnwAgent -Name Win32 -MemberDefinition @'${WIN32}'@`,
+    `[void][RnwAgent.Win32]::SetThreadDpiAwarenessContext([IntPtr]${PER_MONITOR_AWARE_V2})`,
+    `$hwnd = [IntPtr]${hwnd}`,
+    '$window = New-Object RnwAgent.Win32+RECT',
+    '$client = New-Object RnwAgent.Win32+RECT',
+    '[void][RnwAgent.Win32]::GetWindowRect($hwnd, [ref]$window)',
+    '[void][RnwAgent.Win32]::GetClientRect($hwnd, [ref]$client)',
+    `$cx = ${width} + ($window.Right - $window.Left) - $client.Right`,
+    `$cy = ${height} + ($window.Bottom - $window.Top) - $client.Bottom`,
+    `if (-not [RnwAgent.Win32]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $cx, $cy, ${SWP_NOMOVE_NOZORDER_NOACTIVATE})) { exit 1 }`,
+  ].join('\n')
+  // -EncodedCommand: -Command would need the C# double quotes escaped through Windows argument quoting.
+  execFileSync('powershell', ['-NoProfile', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')])
 }
 
 export const openApp = (family: string) => powershell(`Start-Process 'shell:AppsFolder\\${family}!App'`)

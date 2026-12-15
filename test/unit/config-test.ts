@@ -52,3 +52,9 @@ test('invalid JSON names the file', () => {
   fs.writeFileSync(path.join(root, 'rnw-agent.config.json'), '{ "windowName": ')
   assert.throws(() => loadConfig(root), /rnw-agent\.config\.json is not valid JSON/)
 })
+
+test('a windowSize without an integer height fails', () => {
+  const root = tempDir()
+  writeConfig(root, { windowSize: { width: 1280, height: 800.5 } })
+  assert.throws(() => loadConfig(root), /windowSize\.height/)
+})

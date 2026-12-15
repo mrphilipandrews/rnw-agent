@@ -192,6 +192,7 @@ names it. Unknown keys are an error.
 | `settleMs`          | `gesture-tap`, `fill`, `keyboard`      | After an action, how long to wait for the UI tree to change                     |
 | `testCommand`       | `run-test`                             | Shell command run from the config folder; `{test}` is replaced by the test name |
 | `outputDir`         | `screenshot`, `screen-recording-start` | Where screenshots and recordings go                                             |
+| `windowSize`        | `launch-app`                           | `{ width, height }` of the window's client area in px, set on every launch      |
 
 Example:
 
@@ -204,7 +205,8 @@ Example:
   "screenshotMaxEdge": 1280,
   "settleMs": 2000,
   "testCommand": "node scripts/e2e.js {test}",
-  "outputDir": "test-results/rnw-agent"
+  "outputDir": "test-results/rnw-agent",
+  "windowSize": { "width": 1280, "height": 800 }
 }
 ```
 

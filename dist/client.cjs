@@ -64131,7 +64131,8 @@ var schema = external_exports.strictObject({
   screenshotMaxEdge: external_exports.number().int().positive().optional(),
   settleMs: external_exports.number().int().positive().optional(),
   testCommand: external_exports.string().min(1).optional(),
-  outputDir: external_exports.string().min(1).optional()
+  outputDir: external_exports.string().min(1).optional(),
+  windowSize: external_exports.strictObject({ width: external_exports.number().int().positive(), height: external_exports.number().int().positive() }).optional()
 });
 var findUpward = (start) => {
   const candidate = import_node_path.default.join(start, CONFIG_FILE);
@@ -64216,6 +64217,30 @@ var appWindow = (installLocation) => {
   );
   const [row] = rows(json2);
   return row && { pid: row.Id, exe: row.Path, hwnd: row.Hwnd };
+};
+var WIN32 = `
+[DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+public struct RECT { public int Left, Top, Right, Bottom; }
+`;
+var SWP_NOMOVE_NOZORDER_NOACTIVATE = 22;
+var PER_MONITOR_AWARE_V2 = -4;
+var resizeClient = (hwnd, { width, height }) => {
+  const script = [
+    `Add-Type -Namespace RnwAgent -Name Win32 -MemberDefinition @'${WIN32}'@`,
+    `[void][RnwAgent.Win32]::SetThreadDpiAwarenessContext([IntPtr]${PER_MONITOR_AWARE_V2})`,
+    `$hwnd = [IntPtr]${hwnd}`,
+    "$window = New-Object RnwAgent.Win32+RECT",
+    "$client = New-Object RnwAgent.Win32+RECT",
+    "[void][RnwAgent.Win32]::GetWindowRect($hwnd, [ref]$window)",
+    "[void][RnwAgent.Win32]::GetClientRect($hwnd, [ref]$client)",
+    `$cx = ${width} + ($window.Right - $window.Left) - $client.Right`,
+    `$cy = ${height} + ($window.Bottom - $window.Top) - $client.Bottom`,
+    `if (-not [RnwAgent.Win32]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $cx, $cy, ${SWP_NOMOVE_NOZORDER_NOACTIVATE})) { exit 1 }`
+  ].join("\n");
+  (0, import_node_child_process.execFileSync)("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]);
 };
 var openApp = (family) => powershell(`Start-Process 'shell:AppsFolder\\${family}!App'`);
 var stopApp = (installLocation) => powershell(`${appProcesses(installLocation)} | Stop-Process -Force`);
@@ -68900,6 +68925,7 @@ ${await describe3()}`;
     const windowName = requireKey(current, "windowName");
     const packageName = requireKey(current, "packageName");
     const metroPort = requireKey(current, "metroPort");
+    const windowSize = requireKey(current, "windowSize");
     const driverPort = requireDriver(current);
     if (!listening(metroPort)) {
       throw new Error(`Metro is not listening on port ${metroPort} (metroPort): start it in ${current.dir}`);
@@ -68910,6 +68936,7 @@ ${await describe3()}`;
     if (!open2) {
       addChild({ name: "app", pid: window2.pid, exe: window2.exe });
     }
+    resizeClient(window2.hwnd, windowSize);
     attached = {
       ...await openSession(driverPort, windowName, window2.hwnd),
       app,

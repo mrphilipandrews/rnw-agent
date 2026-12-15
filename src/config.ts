@@ -16,9 +16,12 @@ const schema = z.strictObject({
   settleMs: z.number().int().positive().optional(),
   testCommand: z.string().min(1).optional(),
   outputDir: z.string().min(1).optional(),
+  windowSize: z.strictObject({ width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
 })
 
 type Values = z.infer<typeof schema>
+
+export type WindowSize = NonNullable<Values['windowSize']>
 
 export type Config = { file: string; dir: string; values: Values }
 
